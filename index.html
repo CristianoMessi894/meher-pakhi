@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakhi 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,500&family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --rose-deep:#7a1f3d;
+    --rose-mid:#b8395c;
+    --blush:#ffd6e0;
+    --cream:#fff7f4;
+    --gold:#d4a574;
+    --red-warm:#e85d75;
+    --ink:#3a1420;
+    --paper:#fffaf6;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:radial-gradient(ellipse at top, #ffeef2 0%, #ffd6e0 45%, #f7b8c8 100%);
+    font-family:'Lora',serif;
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .stage{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:24px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- floating hearts ambient ---------- */
+  .ambient{
+    position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+  }
+  .ambient span{
+    position:absolute;bottom:-40px;
+    font-size:18px;opacity:0;
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+    10%{opacity:.55;}
+    90%{opacity:.45;}
+    100%{transform:translateY(-110vh) translateX(var(--drift,20px)) rotate(360deg);opacity:0;}
+  }
+
+  /* ================= LETTER STAGE ================= */
+  #stage-letter{flex-direction:column;gap:28px;}
+  .envelope-wrap{
+    cursor:pointer;
+    perspective:1000px;
+    animation:settle 1s ease-out;
+  }
+  @keyframes settle{
+    from{transform:translateY(-40px) scale(.85);opacity:0;}
+    to{transform:translateY(0) scale(1);opacity:1;}
+  }
+  .envelope{
+    width:280px;height:190px;
+    background:linear-gradient(135deg,#fff,#ffeef0);
+    border-radius:10px;
+    box-shadow:0 25px 50px -12px rgba(122,31,61,.45), 0 0 0 1px rgba(212,165,116,.3);
+    position:relative;
+    transition:transform .35s ease;
+  }
+  .envelope-wrap:hover .envelope{transform:translateY(-6px) scale(1.02);}
+  .envelope::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg, transparent 49%, rgba(212,165,116,.15) 50%, transparent 51%);
+  }
+  .envelope-flap{
+    position:absolute;top:0;left:0;width:100%;height:0;
+    border-left:140px solid transparent;
+    border-right:140px solid transparent;
+    border-top:95px solid #ffe3e8;
+    transform-origin:top;
+    filter:drop-shadow(0 4px 6px rgba(122,31,61,.2));
+    transition:transform .6s cubic-bezier(.7,0,.3,1);
+    z-index:3;
+  }
+  .envelope-wrap.open .envelope-flap{transform:rotateX(180deg);}
+  .seal{
+    position:absolute;top:78px;left:50%;transform:translate(-50%,0);
+    width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--rose-mid), var(--rose-deep));
+    display:flex;align-items:center;justify-content:center;
+    color:#ffe9ec;font-family:'Dancing Script',cursive;font-size:22px;font-weight:700;
+    box-shadow:0 4px 10px rgba(122,31,61,.5);
+    z-index:4;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .envelope-wrap.open .seal{opacity:0;transform:translate(-50%,0) scale(.5);}
+  .envelope-letter-peek{
+    position:absolute;left:14px;right:14px;bottom:10px;top:40px;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 -2px 8px rgba(0,0,0,.08);
+    z-index:2;
+    transition:transform .6s cubic-bezier(.7,0,.3,1) .15s;
+  }
+  .envelope-wrap.open .envelope-letter-peek{transform:translateY(-58px);}
+  .hint-text{
+    font-family:'Dancing Script',cursive;
+    font-size:22px;color:var(--rose-deep);
+    text-align:center;opacity:.85;
+    animation:pulseHint 2s ease-in-out infinite;
+  }
+  @keyframes pulseHint{0%,100%{opacity:.6;}50%{opacity:1;}}
+
+  /* ================= PAPER STAGE ================= */
+  #stage-paper{flex-direction:column;}
+  .paper-sheet{
+    max-width:560px;width:100%;
+    background:var(--paper);
+    border-radius:3px;
+    box-shadow:0 30px 60px -15px rgba(122,31,61,.5), 0 0 0 1px rgba(212,165,116,.25);
+    padding:52px 44px 40px;
+    position:relative;
+    animation:unfold .8s cubic-bezier(.16,1,.3,1);
+    background-image:
+      repeating-linear-gradient(transparent, transparent 31px, rgba(184,57,92,.06) 32px);
+  }
+  @keyframes unfold{
+    from{transform:scaleY(.05) translateY(20px);opacity:0;}
+    to{transform:scaleY(1) translateY(0);opacity:1;}
+  }
+  .paper-sheet::before{
+    content:'';position:absolute;top:0;left:38px;bottom:0;width:1.5px;
+    background:rgba(232,93,117,.25);
+  }
+  .paper-sheet h2{
+    font-family:'Dancing Script',cursive;
+    font-size:38px;color:var(--rose-deep);
+    margin:0 0 18px;
+  }
+  .paper-sheet p{
+    font-family:'Lora',serif;font-style:italic;
+    font-size:17px;line-height:1.85;color:var(--ink);
+    margin:0 0 14px;
+  }
+  .signoff{
+    text-align:right;font-family:'Dancing Script',cursive;
+    font-size:26px;color:var(--rose-mid);margin-top:22px;
+  }
+  .btn{
+    display:inline-block;
+    font-family:'Playfair Display',serif;
+    font-weight:600;font-size:16px;letter-spacing:.03em;
+    color:#fff;
+    background:linear-gradient(135deg,var(--rose-mid),var(--rose-deep));
+    border:none;border-radius:30px;
+    padding:14px 38px;
+    cursor:pointer;
+    box-shadow:0 10px 24px -6px rgba(122,31,61,.55);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px -6px rgba(122,31,61,.65);}
+  .btn:active{transform:translateY(0px) scale(.98);}
+  .btn-row{text-align:center;margin-top:32px;}
+
+  /* ================= GIFT STAGE ================= */
+  #stage-gift{flex-direction:column;gap:22px;}
+  .gift-wrap{cursor:pointer;}
+  .gift-box{
+    width:180px;height:140px;
+    position:relative;
+    margin:0 auto;
+  }
+  .gift-base{
+    position:absolute;bottom:0;left:0;width:100%;height:105px;
+    background:linear-gradient(135deg,var(--red-warm),var(--rose-deep));
+    border-radius:6px;
+    box-shadow:0 20px 40px -10px rgba(122,31,61,.5);
+  }
+  .gift-lid{
+    position:absolute;top:18px;left:-8px;width:196px;height:34px;
+    background:linear-gradient(135deg,var(--rose-mid),var(--rose-deep));
+    border-radius:6px;
+    box-shadow:0 8px 16px -4px rgba(122,31,61,.4);
+    transition:transform .7s cubic-bezier(.6,-.4,.4,1.4), opacity .5s ease;
+    z-index:5;
+  }
+  .ribbon-v{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:22px;height:100%;
+    background:linear-gradient(90deg,var(--gold),#f0d9b5,var(--gold));
+  }
+  .ribbon-h{
+    position:absolute;top:42px;left:0;width:100%;height:22px;
+    background:linear-gradient(180deg,var(--gold),#f0d9b5,var(--gold));
+    z-index:6;
+  }
+  .bow{
+    position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+    width:54px;height:34px;z-index:7;
+  }
+  .bow span{
+    position:absolute;width:26px;height:26px;
+    background:linear-gradient(135deg,#f0d9b5,var(--gold));
+    border-radius:50% 50% 50% 0;
+    box-shadow:0 4px 8px rgba(122,31,61,.3);
+  }
+  .bow span.l{left:0;transform:rotate(45deg);}
+  .bow span.r{right:0;transform:rotate(-45deg) scaleX(-1);}
+  .gift-box.shake{animation:shakeBox .6s ease-in-out infinite;}
+  @keyframes shakeBox{
+    0%,100%{transform:rotate(0deg) translateX(0);}
+    20%{transform:rotate(-4deg) translateX(-4px);}
+    40%{transform:rotate(3deg) translateX(3px);}
+    60%{transform:rotate(-3deg) translateX(-3px);}
+    80%{transform:rotate(4deg) translateX(4px);}
+  }
+  .gift-box.opened .gift-lid{transform:translateY(-70px) rotate(-25deg);opacity:0;}
+  .gift-glow{
+    position:absolute;top:10px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,230,200,.95), transparent 70%);
+    opacity:0;
+    pointer-events:none;
+    transition:all .5s ease;
+  }
+  .gift-box.opened .gift-glow{width:220px;height:220px;opacity:1;top:-60px;}
+  .tap-label{
+    font-family:'Dancing Script',cursive;color:var(--rose-deep);
+    font-size:20px;text-align:center;
+  }
+
+  /* ================= BOOK STAGE ================= */
+  #stage-book{flex-direction:column;}
+  .book-closed{
+    width:240px;height:330px;
+    cursor:pointer;
+    position:relative;
+    border-radius:4px 10px 10px 4px;
+    background:linear-gradient(120deg,var(--rose-deep) 0%,var(--rose-mid) 60%, var(--rose-deep) 100%);
+    box-shadow:0 30px 55px -15px rgba(122,31,61,.6), inset 0 0 0 2px rgba(212,165,116,.4);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .4s ease;
+    animation:bookAppear .7s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes bookAppear{from{transform:scale(.3) rotate(8deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+  .book-closed:hover{transform:scale(1.03) rotate(-1deg);}
+  .book-closed .spine-line{
+    position:absolute;left:14px;top:14px;bottom:14px;width:1px;background:rgba(212,165,116,.5);
+  }
+  .book-title{
+    font-family:'Dancing Script',cursive;color:#ffe9ec;
+    font-size:30px;text-align:center;padding:0 24px;
+    text-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  .book-title small{display:block;font-family:'Lora',serif;font-size:13px;letter-spacing:.15em;color:var(--gold);margin-top:8px;font-style:normal;}
+
+  .book-open-area{display:none;flex-direction:column;align-items:center;gap:18px;width:100%;}
+  .book-open-area.show{display:flex;}
+  .book-frame{
+    width:min(680px,92vw);
+    aspect-ratio:680/420;
+    position:relative;
+    perspective:2200px;
+  }
+  .book-cover-static{
+    position:absolute;inset:0;
+    background:linear-gradient(120deg,var(--rose-deep),var(--rose-mid));
+    border-radius:6px;
+    box-shadow:0 30px 60px -15px rgba(122,31,61,.55);
+  }
+  .page{
+    position:absolute;top:0;bottom:0;width:50%;
+    background:var(--paper);
+    box-shadow:0 0 0 1px rgba(122,31,61,.08);
+    padding:26px 24px;
+    display:flex;flex-direction:column;
+    font-family:'Lora',serif;
+  }
+  .page.left-page{left:0;border-radius:6px 0 0 6px;}
+  .page.right-page{left:50%;border-radius:0 6px 6px 0;}
+  .page .pic-frame{
+    flex:1;border-radius:4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--blush),#ffeef2);
+    box-shadow:inset 0 0 0 1px rgba(184,57,92,.2);
+    overflow:hidden;position:relative;
+  }
+  .page .pic-frame .ph-icon{font-size:38px;opacity:.55;margin-bottom:6px;}
+  .page .pic-frame .ph-label{font-family:'Playfair Display',serif;font-size:12px;letter-spacing:.08em;color:var(--rose-deep);opacity:.55;text-transform:uppercase;}
+  .page .page-text{
+    flex:1;display:flex;flex-direction:column;justify-content:center;
+    font-style:italic;font-size:15px;line-height:1.8;color:var(--ink);
+  }
+  .page-num{
+    position:absolute;bottom:8px;font-size:11px;color:var(--rose-mid);
+    font-family:'Playfair Display',serif;letter-spacing:.1em;
+  }
+  .left-page .page-num{left:24px;}
+  .right-page .page-num{right:24px;}
+
+  .turning-page{
+    position:absolute;top:0;bottom:0;left:50%;width:50%;
+    transform-origin:left center;
+    transition:transform .85s cubic-bezier(.45,.05,.55,.95);
+    z-index:20;
+    border-radius:0 6px 6px 0;
+    box-shadow:2px 0 12px rgba(0,0,0,.15);
+  }
+  .turning-page .face{
+    position:absolute;inset:0;backface-visibility:hidden;
+    background:var(--paper);
+    padding:26px 24px;display:flex;flex-direction:column;
+  }
+  .turning-page .face.back{transform:rotateY(180deg);border-radius:6px 0 0 6px;}
+  .turning-page.flip{transform:rotateY(-180deg);}
+
+  .book-nav{display:flex;align-items:center;gap:22px;margin-top:6px;}
+  .nav-btn{
+    background:var(--rose-deep);color:#ffe9ec;border:none;
+    width:42px;height:42px;border-radius:50%;
+    font-size:18px;cursor:pointer;
+    box-shadow:0 6px 14px -4px rgba(122,31,61,.5);
+    transition:transform .2s ease, opacity .2s ease;
+  }
+  .nav-btn:hover{transform:scale(1.1);}
+  .nav-btn:disabled{opacity:.3;cursor:default;transform:none;}
+  .nav-indicator{font-family:'Playfair Display',serif;color:var(--rose-deep);font-size:14px;letter-spacing:.05em;}
+
+  /* ================= LAST PAGE / THANKS / QUESTIONS ================= */
+  .last-page-text{
+    font-family:'Dancing Script',cursive;
+    color:var(--rose-deep);
+    font-size:26px;text-align:center;line-height:1.5;
+  }
+  .last-page-sub{font-family:'Lora',serif;font-style:italic;font-size:13px;color:var(--rose-mid);text-align:center;margin-top:10px;}
+
+  #stage-questions{flex-direction:column;}
+  .q-card{
+    max-width:560px;width:100%;
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:0 30px 60px -15px rgba(122,31,61,.5), 0 0 0 1px rgba(212,165,116,.25);
+    padding:38px 34px;
+    animation:unfold .7s cubic-bezier(.16,1,.3,1);
+  }
+  .q-card h2{
+    font-family:'Dancing Script',cursive;color:var(--rose-deep);
+    font-size:32px;margin:0 0 6px;text-align:center;
+  }
+  .q-card .q-sub{
+    text-align:center;font-size:14px;color:var(--rose-mid);font-style:italic;margin-bottom:24px;
+  }
+  .free-text{
+    width:100%;min-height:90px;
+    border:1.5px solid var(--blush);
+    border-radius:12px;
+    padding:14px;
+    font-family:'Lora',serif;font-size:15px;color:var(--ink);
+    background:#fffdfb;
+    resize:vertical;
+    outline:none;
+    transition:border-color .2s ease;
+  }
+  .free-text:focus{border-color:var(--rose-mid);}
+  .q-block{margin-top:22px;}
+  .q-block label.qlabel{
+    display:block;font-family:'Playfair Display',serif;font-weight:600;
+    font-size:15px;color:var(--rose-deep);margin-bottom:10px;
+  }
+  .opt-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .opt{
+    border:1.5px solid var(--blush);
+    background:#fffdfb;
+    border-radius:24px;
+    padding:9px 18px;
+    font-family:'Lora',serif;font-size:14px;color:var(--ink);
+    cursor:pointer;
+    transition:all .2s ease;
+    user-select:none;
+  }
+  .opt:hover{border-color:var(--rose-mid);}
+  .opt.selected{
+    background:linear-gradient(135deg,var(--rose-mid),var(--rose-deep));
+    color:#fff;border-color:transparent;
+    box-shadow:0 6px 14px -4px rgba(122,31,61,.5);
+  }
+  .submit-row{text-align:center;margin-top:30px;}
+  .err-msg{color:var(--rose-mid);font-size:13px;text-align:center;margin-top:10px;min-height:16px;font-style:italic;}
+
+  /* ================= FINAL THANK YOU ================= */
+  #stage-final{flex-direction:column;text-align:center;}
+  .final-text{
+    font-family:'Dancing Script',cursive;
+    font-size:clamp(40px,9vw,84px);
+    color:var(--rose-deep);
+    text-shadow:0 4px 18px rgba(122,31,61,.25);
+    margin:0;
+    animation:finalIn 1.2s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes finalIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .final-sub{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:20px;color:var(--rose-mid);margin-top:14px;
+    animation:finalIn 1.2s cubic-bezier(.16,1,.3,1) .3s backwards;
+  }
+  .heart-burst{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+
+  /* emoji rain */
+  .emoji-rain{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;}
+  .emoji-rain span{
+    position:absolute;top:-40px;
+    font-size:26px;
+    animation:rainFall linear forwards;
+  }
+  @keyframes rainFall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1;}
+    100%{transform:translateY(110vh) rotate(360deg);opacity:.9;}
+  }
+
+  /* secret admin panel */
+  /* music toggle button */
+  .music-toggle{
+    position:fixed;top:16px;right:16px;
+    width:46px;height:46px;border-radius:50%;
+    background:rgba(255,255,255,.85);
+    border:1.5px solid var(--blush);
+    box-shadow:0 8px 20px -6px rgba(122,31,61,.4);
+    font-size:20px;cursor:pointer;
+    z-index:150;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .music-toggle:hover{transform:scale(1.08);}
+  .music-toggle.muted{opacity:.6;}
+
+  .secret-trigger{
+    position:fixed;bottom:10px;right:10px;
+    width:28px;height:28px;
+    opacity:0;
+    z-index:200;
+    cursor:default;
+  }
+  .admin-overlay{
+    position:fixed;inset:0;background:rgba(58,20,32,.75);
+    display:flex;align-items:center;justify-content:center;
+    z-index:300;padding:20px;
+  }
+  .admin-panel{
+    background:var(--paper);border-radius:16px;max-width:520px;width:100%;
+    max-height:80vh;overflow-y:auto;
+    padding:28px;box-shadow:0 30px 60px rgba(0,0,0,.4);
+  }
+  .admin-panel h3{font-family:'Playfair Display',serif;color:var(--rose-deep);margin-top:0;}
+  .admin-row{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--blush);}
+  .admin-row .label{font-weight:600;color:var(--rose-mid);font-size:13px;text-transform:uppercase;letter-spacing:.05em;}
+  .admin-row .val{margin-top:4px;font-size:15px;}
+  .admin-close{margin-top:14px;}
+  .admin-empty{font-style:italic;color:var(--rose-mid);}
+
+  /* ============================================================
+     MOBILE RESPONSIVE — covers every stage
+  ============================================================ */
+  @media (max-width:600px){
+    .stage{padding:16px;}
+
+    /* envelope */
+    .envelope{width:230px;height:158px;}
+    .envelope-flap{border-left-width:115px;border-right-width:115px;border-top-width:78px;}
+    .seal{top:64px;width:40px;height:40px;font-size:19px;}
+    .hint-text{font-size:18px;padding:0 12px;}
+
+    /* paper / letter */
+    .paper-sheet{padding:34px 22px 28px;border-radius:8px;}
+    .paper-sheet h2{font-size:30px;margin-bottom:14px;}
+    .paper-sheet p{font-size:15px;line-height:1.75;}
+    .signoff{font-size:22px;}
+    .btn{padding:12px 28px;font-size:14px;}
+
+    /* gift box */
+    .gift-box{width:150px;height:118px;}
+    .gift-lid{width:166px;height:28px;left:-8px;top:15px;}
+    .bow{width:46px;height:28px;}
+    .bow span{width:22px;height:22px;}
+    .tap-label{font-size:17px;}
+
+    /* book closed */
+    .book-closed{width:190px;height:260px;}
+    .book-title{font-size:24px;padding:0 16px;}
+    .book-title small{font-size:11px;}
+
+    /* book open / pages */
+    .book-frame{
+      width:94vw;
+      aspect-ratio:auto;
+      height:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .page{
+      position:relative;
+      width:100%;
+      height:auto;
+      padding:16px 14px;
+      border-radius:6px !important;
+      min-height:0;
+    }
+    .page.left-page .pic-frame{min-height:150px;}
+    .page .page-text{font-size:14px;flex:none;line-height:1.7;}
+    .page-num{position:static;display:block;text-align:center;margin-top:8px;}
+    .turning-page{display:none;}
+    .book-nav{gap:16px;}
+    .nav-btn{width:38px;height:38px;font-size:16px;}
+    .nav-indicator{font-size:12px;}
+
+    /* questions */
+    .q-card{padding:26px 20px;border-radius:14px;}
+    .q-card h2{font-size:26px;}
+    .q-card .q-sub{font-size:13px;}
+    .free-text{font-size:14px;min-height:80px;}
+    .qlabel{font-size:14px;}
+    .opt{padding:8px 14px;font-size:13px;}
+
+    /* final thank-you */
+    .final-sub{font-size:16px;padding:0 16px;}
+
+    /* music + admin */
+    .music-toggle{top:10px;right:10px;width:40px;height:40px;font-size:17px;}
+    .admin-panel{padding:20px;border-radius:12px;}
+    .admin-panel h3{font-size:18px;}
+  }
+
+  @media (max-width:380px){
+    .envelope{width:200px;height:138px;}
+    .envelope-flap{border-left-width:100px;border-right-width:100px;border-top-width:68px;}
+    .book-closed{width:165px;height:230px;}
+    .gift-box{width:130px;height:104px;}
+    .gift-lid{width:144px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+<div class="emoji-rain" id="emojiRain"></div>
+
+<audio id="bgMusic" src="tomake.mp3" loop preload="auto"></audio>
+<button class="music-toggle hidden" id="musicToggle" onclick="toggleMusic()" aria-label="Music on/off">🔊</button>
+
+<!-- STAGE 1: LETTER -->
+<section class="stage" id="stage-letter">
+  <div class="envelope-wrap" id="envelopeWrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="envelope-letter-peek"></div>
+      <div class="envelope-flap"></div>
+      <div class="seal">P</div>
+    </div>
+  </div>
+  <div class="hint-text"> Click here 💌</div>
+</section>
+
+<!-- STAGE 2: PAPER / LETTER TEXT -->
+<section class="stage hidden" id="stage-paper">
+  <div class="paper-sheet">
+    <h2>প্রিয় পাখি,</h2>
+    <p>তোমার জন্য একটা ছোট্ট জিনিস বানিয়েছি, একদম নিজের হাতে। কোনো দোকানের জিনিস না, এটা শুধু তোমার জন্যই বানানো — একটা চিঠি, একটা গিফট বক্স, আর একটা বই, যেখানে তোমার আর আমার গল্প আছে।</p>
+    <p>একটু সময় নিয়ে দেখো। প্রতিটা পেজে আমি কিছু না কিছু রেখে দিয়েছি তোমার জন্য। শেষে কিছু প্রশ্নও আছে — উত্তর দিও, আমি খুব আগ্রহ নিয়ে অপেক্ষা করব।</p>
+    <p class="signoff">— তোমার মানুষ 🤍</p>
+    <div class="btn-row">
+      <button class="btn" onclick="goToGift()">এগিয়ে যাও</button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3: GIFT BOX -->
+<section class="stage hidden" id="stage-gift">
+  <div class="gift-wrap" id="giftWrap" onclick="handleGiftClick()">
+    <div class="gift-box shake" id="giftBox">
+      <div class="gift-glow"></div>
+      <div class="gift-base">
+        <div class="ribbon-v"></div>
+        <div class="ribbon-h"></div>
+      </div>
+      <div class="gift-lid">
+        <div class="bow"><span class="l"></span><span class="r"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tap-label" id="giftLabel">বক্সটা কাঁপছে... ক্লিক করে খোলো 🎁</div>
+</section>
+
+<!-- STAGE 4: BOOK -->
+<section class="stage hidden" id="stage-book">
+  <div class="book-closed" id="bookClosed" onclick="openBook()">
+    <div class="spine-line"></div>
+    <div class="book-title">তোমাতে<br>আমি<small> Touch Me</small></div>
+  </div>
+
+  <div class="book-open-area" id="bookOpenArea">
+    <div class="book-frame" id="bookFrame"></div>
+    <div class="book-nav">
+      <button class="nav-btn" id="prevBtn" onclick="turnPage(-1)">‹</button>
+      <span class="nav-indicator" id="pageIndicator"></span>
+      <button class="nav-btn" id="nextBtn" onclick="turnPage(1)">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 5: QUESTIONS -->
+<section class="stage hidden" id="stage-questions">
+  <div class="q-card">
+    <h2>তোমার মন থেকে</h2>
+    <div class="q-sub">যা মনে আসছে, লিখে ফেলো — 🤍</div>
+
+    <textarea class="free-text" id="freeText" placeholder="আমার ব্যাপারে কিছু বলো... / তুমি কি বলতে চাও আমাকে?"></textarea>
+
+    <div class="q-block">
+      <label class="qlabel">আমাদের সম্পর্কের সবচেয়ে প্রিয় মুহূর্ত কোনটা?</label>
+      <div class="opt-row" data-group="moment">
+        <div class="opt" onclick="selectOpt(this,'moment')">প্রথম দেখা</div>
+        <div class="opt" onclick="selectOpt(this,'moment')">প্রথম কথা</div>
+        <div class="opt" onclick="selectOpt(this,'moment')">সারপ্রাইজ মোমেন্ট</div>
+        <div class="opt" onclick="selectOpt(this,'moment')">এখনকার মুহূর্ত</div>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <label class="qlabel">আমাকে কেমন লাগে তোমার?</label>
+      <div class="opt-row" data-group="feeling">
+        <div class="opt" onclick="selectOpt(this,'feeling')">ভালোবাসার মানুষ</div>
+        <div class="opt" onclick="selectOpt(this,'feeling')">বেস্ট ফ্রেন্ড</div>
+        <div class="opt" onclick="selectOpt(this,'feeling')">পাগল একটা মানুষ 😄</div>
+        <div class="opt" onclick="selectOpt(this,'feeling')">সব কিছু</div>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <label class="qlabel">এই সারপ্রাইজটা কেমন লাগলো?</label>
+      <div class="opt-row" data-group="rating">
+        <div class="opt" onclick="selectOpt(this,'rating')">অসাধারণ 😍</div>
+        <div class="opt" onclick="selectOpt(this,'rating')">কিউট 🥰</div>
+        <div class="opt" onclick="selectOpt(this,'rating')">আবেগে কান্না 🥺</div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn" onclick="submitAnswers()">Submit</button>
+      <div class="err-msg" id="errMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 6: FINAL -->
+<section class="stage hidden" id="stage-final">
+  <div>
+    <h1 class="final-text">Thank You<br>&amp; Luv u Pakhi 🩷</h1>
+    <p class="final-sub">তুমি আমার সবচেয়ে সুন্দর গল্প 🤍</p>
+  </div>
+</section>
+
+<!-- secret admin trigger (tap 5x) -->
+<div class="secret-trigger" id="secretTrigger" onclick="secretTap()"></div>
+
+<!-- admin overlay -->
+<div class="admin-overlay hidden" id="adminOverlay">
+  <div class="admin-panel">
+    <h3>পাখির উত্তর 💌</h3>
+    <div id="adminContent"></div>
+    <div class="admin-row" style="border:none;">
+      <button class="btn admin-close" onclick="closeAdmin()">বন্ধ করো</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== FIREBASE INIT ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAQu5mLuxKmJYrrBN0l-RPL9QKk3JR7kTo",
+  authDomain: "pakhi-surprise.firebaseapp.com",
+  projectId: "pakhi-surprise",
+  storageBucket: "pakhi-surprise.firebasestorage.app",
+  messagingSenderId: "1049914032144",
+  appId: "1:1049914032144:web:078fc7e23597f9ec820a95"
+};
+let db = null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+}catch(e){
+  console.error('Firebase init failed', e);
+}
+
+/* ===================== AMBIENT FLOATING HEARTS ===================== */
+(function ambientHearts(){
+  const wrap = document.getElementById('ambient');
+  const syms = ['🩷','💌','🤍','✨'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.textContent = syms[Math.floor(Math.random()*syms.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.fontSize = (14+Math.random()*14)+'px';
+    s.style.setProperty('--drift', (Math.random()*120-60)+'px');
+    s.style.animationDuration = (9+Math.random()*9)+'s';
+    s.style.animationDelay = (Math.random()*9)+'s';
+    wrap.appendChild(s);
+  }
+})();
+
+/* ===================== STAGE NAVIGATION ===================== */
+function showStage(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ----- Stage 1: envelope ----- */
+function openEnvelope(){
+  const wrap = document.getElementById('envelopeWrap');
+  if(wrap.classList.contains('open')) return;
+  wrap.classList.add('open');
+  playMusic();
+  setTimeout(()=> showStage('stage-paper'), 850);
+}
+
+/* ----- background music ----- */
+let musicPlaying = false;
+function playMusic(){
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('musicToggle');
+  audio.play().then(()=>{
+    musicPlaying = true;
+    btn.classList.remove('hidden');
+    btn.textContent = '🔊';
+    btn.classList.remove('muted');
+  }).catch(()=>{
+    // autoplay blocked even after click (rare) - still show button so user can start it manually
+    btn.classList.remove('hidden');
+    btn.textContent = '🔈';
+    btn.classList.add('muted');
+  });
+}
+function toggleMusic(){
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('musicToggle');
+  if(musicPlaying){
+    audio.pause();
+    musicPlaying = false;
+    btn.textContent = '🔈';
+    btn.classList.add('muted');
+  }else{
+    audio.play().then(()=>{
+      musicPlaying = true;
+      btn.textContent = '🔊';
+      btn.classList.remove('muted');
+    }).catch(()=>{});
+  }
+}
+
+/* ----- Stage 2 -> 3 ----- */
+function goToGift(){ showStage('stage-gift'); }
+
+/* ----- Stage 3: gift box ----- */
+let giftOpened = false;
+function handleGiftClick(){
+  if(giftOpened) return;
+  giftOpened = true;
+  const box = document.getElementById('giftBox');
+  box.classList.remove('shake');
+  box.classList.add('opened');
+  document.getElementById('giftLabel').textContent = 'খুলে গেছে... ✨';
+  burstEmojis(['🎁','✨','🩷'], 16);
+  setTimeout(()=> showStage('stage-book'), 1100);
+}
+
+/* ----- Stage 4: book ----- */
+/* =====================================================================
+   PHOTO SETUP — easiest way to add Nishar's 10-11 real photos:
+   1. Put your image files in the same folder as this HTML
+      (e.g. pic1.jpg, pic2.jpg ... pic11.jpg)
+   2. Fill in the "img" field below for each page, e.g. img:"pic1.jpg"
+   3. Leave img:"" if you don't have a photo yet — a pretty placeholder
+      card will show instead, so nothing ever looks broken.
+===================================================================== */
+const pages = [
+  {img:"pic1.jpg", text:"যেদিন প্রথম তোমার সাথে কথা হয়েছিল, আমি বুঝিনি এই মানুষটাই একদিন আমার সবচেয়ে প্রিয় হয়ে উঠবে।"},
+  {img:"pic2.jpg", text:"তোমার হাসিটা আমার দিনটা বদলে দিতে পারে, এটা তুমি জানো কি না জানি না।"},
+  {img:"pic3.jpg", text:"আমরা একসাথে যে ছোট ছোট মুহূর্তগুলো কাটিয়েছি, সেগুলোই আমার সবচেয়ে বড় সম্পদ।"},
+  {img:"pic4.jpg", text:"তুমি রাগ করলে আমার পুরো দুনিয়াটা থেমে যায়, এটা বলিনি কখনো, আজ বললাম।"},
+  {img:"pic5.jpg", text:"তোমার সাথে কথা বলার জন্য আমি দিনের সবচেয়ে ব্যস্ত সময়েও সময় বের করে নিই।"},
+  {img:"pic6.jpg", text:"তুমি পাশে থাকলে সবচেয়ে কঠিন দিনটাও সহজ লাগে।"},
+  {img:"pic7.jpg", text:"তোমার ছোট ছোট অভিমানগুলো আমার কাছে সবচেয়ে কিউট লাগে, জানো তো?"},
+  {img:"pic8.jpg", text:"আমাদের ঝগড়াগুলোর পরেও তোমাকে আরও বেশি ভালোবাসতে শিখেছি।"},
+  {img:"pic9.jpg", text:"তুমি আমার পাশে আছো বলেই আমি নিজেকে আরও ভালো মানুষ বানাতে চাই।"},
+  {img:"pic10.jpg", text:"ভবিষ্যতে যত গল্প লিখব, তার প্রতিটাতে তোমাকে রাখতে চাই।"},
+  {img:"pic11.jpg", text:"তুমি শুধু আমার ভালোবাসার মানুষ না, আমার সবচেয়ে নিরাপদ জায়গা।"}
+];
+const placeholderGradients = [
+  "linear-gradient(135deg,#ffd6e0,#ffeef2)",
+  "linear-gradient(135deg,#ffc2d1,#fff0f3)",
+  "linear-gradient(135deg,#f7b8c8,#ffe9ec)",
+  "linear-gradient(135deg,#ffd9c2,#fff1e6)",
+  "linear-gradient(135deg,#e8c5d8,#fbeef5)"
+];
+const TOTAL_PAGES = pages.length;
+let currentSpread = 0; // 0-indexed spread number
+const totalSpreads = Math.ceil(TOTAL_PAGES/1); // one text-page per spread (paired with image)
+
+function openBook(){
+  document.getElementById('bookClosed').style.display='none';
+  document.getElementById('bookOpenArea').classList.add('show');
+  buildSpread(0);
+}
+
+function picFrameInner(idx){
+  const p = pages[idx];
+  if(p.img && p.img.trim() !== ""){
+    return `<img src="${p.img}" alt="Photo ${idx+1}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<span class=&quot;ph-icon&quot;>🖼️</span><span class=&quot;ph-label&quot;>Photo ${idx+1} not found</span>'">`;
+  }
+  const grad = placeholderGradients[idx % placeholderGradients.length];
+  return `<div style="position:absolute;inset:0;background:${grad};"></div><span class="ph-icon">🖼️</span><span class="ph-label">Photo ${idx+1}</span>`;
+}
+
+function buildSpread(idx){
+  const frame = document.getElementById('bookFrame');
+  frame.innerHTML = '';
+  if(idx >= TOTAL_PAGES){
+    renderLastSpread(frame);
+    document.getElementById('pageIndicator').textContent = 'শেষ পৃষ্ঠা';
+    document.getElementById('nextBtn').disabled = true;
+    document.getElementById('prevBtn').disabled = false;
+    return;
+  }
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('prevBtn').disabled = (idx===0);
+
+  const left = document.createElement('div');
+  left.className = 'page left-page';
+  left.innerHTML = `<div class="pic-frame">${picFrameInner(idx)}</div><div class="page-num">${idx*2+1}</div>`;
+
+  const right = document.createElement('div');
+  right.className = 'page right-page';
+  right.innerHTML = `<div class="page-text">${pages[idx].text}</div><div class="page-num">${idx*2+2}</div>`;
+
+  frame.appendChild(left);
+  frame.appendChild(right);
+  document.getElementById('pageIndicator').textContent = `পৃষ্ঠা ${idx+1} / ${TOTAL_PAGES+1}`;
+}
+
+function renderLastSpread(frame){
+  const left = document.createElement('div');
+  left.className = 'page left-page';
+  left.innerHTML = `<div class="pic-frame"><span class="ph-icon">🤍</span></div><div class="page-num">${TOTAL_PAGES*2+1}</div>`;
+
+  const right = document.createElement('div');
+  right.className = 'page right-page';
+  right.innerHTML = `
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;">
+      <div class="last-page-text">Tnx<br>for reading<br>our story 🩷</div>
+      <div class="last-page-sub">আরেকটু বাকি আছে, পাখি...</div>
+      <button class="btn" style="margin-top:14px;font-size:13px;padding:10px 24px;" onclick="goToQuestions()">পরের পেজ</button>
+    </div>
+    <div class="page-num">${TOTAL_PAGES*2+2}</div>`;
+
+  frame.appendChild(left);
+  frame.appendChild(right);
+}
+
+function turnPage(dir){
+  const next = currentSpread + dir;
+  if(next < 0 || next > TOTAL_PAGES) return;
+  currentSpread = next;
+  buildSpread(currentSpread);
+}
+
+function goToQuestions(){ showStage('stage-questions'); }
+
+/* ----- Stage 5: questions ----- */
+const selections = { moment:null, feeling:null, rating:null };
+function selectOpt(el, group){
+  const row = document.querySelector(`.opt-row[data-group="${group}"]`);
+  row.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  selections[group] = el.textContent;
+}
+
+function submitAnswers(){
+  const text = document.getElementById('freeText').value.trim();
+  if(!text){
+    document.getElementById('errMsg').textContent = 'কিছু একটা লিখে যাও, পাখি 🥺';
+    return;
+  }
+  if(!selections.moment || !selections.feeling || !selections.rating){
+    document.getElementById('errMsg').textContent = 'সব প্রশ্নের উত্তর সিলেক্ট করো প্লিজ';
+    return;
+  }
+  document.getElementById('errMsg').textContent = '';
+
+  const entry = {
+    message: text,
+    moment: selections.moment,
+    feeling: selections.feeling,
+    rating: selections.rating,
+    timestamp: new Date().toLocaleString('bn-BD', { dateStyle:'medium', timeStyle:'short' })
+  };
+
+  saveAnswer(entry).finally(()=>{
+    burstEmojis(['🩷','✨','🎉','💌'], 24);
+    setTimeout(()=> showStage('stage-final'), 600);
+    setTimeout(()=> startEmojiRain(), 900);
+  });
+}
+
+async function saveAnswer(entry){
+  try{
+    if(!db) throw new Error('Firestore not initialized');
+    await db.collection('pakhi_answers').add({
+      ...entry,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }catch(e){
+    console.error('Firestore save error', e);
+    try{
+      const list = JSON.parse(localStorage.getItem('pakhi_answers_fallback')||'[]');
+      list.push(entry);
+      localStorage.setItem('pakhi_answers_fallback', JSON.stringify(list));
+    }catch(e2){}
+  }
+}
+
+/* ----- emoji bursts + rain ----- */
+function burstEmojis(emojis, count){
+  const wrap = document.createElement('div');
+  wrap.className = 'heart-burst';
+  document.body.appendChild(wrap);
+  for(let i=0;i<count;i++){
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.position='absolute';
+    s.style.left = (45+Math.random()*10)+'%';
+    s.style.top = (45+Math.random()*10)+'%';
+    s.style.fontSize = (20+Math.random()*20)+'px';
+    const ang = Math.random()*2*Math.PI;
+    const dist = 80+Math.random()*220;
+    s.style.transition = 'transform 1s cubic-bezier(.2,.8,.3,1), opacity 1s ease';
+    wrap.appendChild(s);
+    requestAnimationFrame(()=>{
+      s.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist - 60}px) rotate(${Math.random()*360}deg)`;
+      s.style.opacity = '0';
+    });
+  }
+  setTimeout(()=> wrap.remove(), 1200);
+}
+
+function startEmojiRain(){
+  const rain = document.getElementById('emojiRain');
+  const syms = ['🩷','💌','✨','🎉','🤍','💗'];
+  let count = 0;
+  const interval = setInterval(()=>{
+    for(let i=0;i<3;i++){
+      const s = document.createElement('span');
+      s.textContent = syms[Math.floor(Math.random()*syms.length)];
+      s.style.left = Math.random()*100+'%';
+      s.style.fontSize = (18+Math.random()*18)+'px';
+      s.style.animationDuration = (3.5+Math.random()*2.5)+'s';
+      rain.appendChild(s);
+      setTimeout(()=> s.remove(), 6500);
+    }
+    count++;
+    if(count > 26) clearInterval(interval);
+  }, 220);
+}
+
+/* ===================== SECRET ADMIN PANEL ===================== */
+let secretTapCount = 0;
+let secretTapTimer = null;
+function secretTap(){
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(()=> secretTapCount = 0, 1500);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    openAdmin();
+  }
+}
+
+async function openAdmin(){
+  const overlay = document.getElementById('adminOverlay');
+  const content = document.getElementById('adminContent');
+  content.innerHTML = '<p class="admin-empty">লোড হচ্ছে...</p>';
+  overlay.classList.remove('hidden');
+
+  let list = [];
+  try{
+    if(!db) throw new Error('Firestore not initialized');
+    const snap = await db.collection('pakhi_answers').orderBy('createdAt','desc').get();
+    list = snap.docs.map(doc => doc.data());
+  }catch(e){
+    console.error('Firestore read error', e);
+    try{
+      list = JSON.parse(localStorage.getItem('pakhi_answers_fallback')||'[]').reverse();
+    }catch(e2){}
+  }
+
+  if(!list.length){
+    content.innerHTML = '<p class="admin-empty">এখনো কোনো উত্তর জমা হয়নি।</p>';
+    return;
+  }
+
+  content.innerHTML = list.map((e,i)=>`
+    <div class="admin-row">
+      <div class="label">#${i+1} · ${e.timestamp||''}</div>
+      <div class="val"><strong>বার্তা:</strong> ${escapeHtml(e.message)}</div>
+      <div class="val"><strong>প্রিয় মুহূর্ত:</strong> ${escapeHtml(e.moment)}</div>
+      <div class="val"><strong>অনুভূতি:</strong> ${escapeHtml(e.feeling)}</div>
+      <div class="val"><strong>রেটিং:</strong> ${escapeHtml(e.rating)}</div>
+    </div>
+  `).join('');
+}
+
+function closeAdmin(){
+  document.getElementById('adminOverlay').classList.add('hidden');
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str||'';
+  return d.innerHTML;
+}
+
+/* Also allow ?secret=1 in URL to open admin directly */
+if(new URLSearchParams(window.location.search).get('secret') === '1'){
+  window.addEventListener('load', ()=> setTimeout(openAdmin, 400));
+}
+</script>
+</body>
+</html>
